@@ -1,0 +1,46 @@
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Kubernetes.Core.ErrorResponse;
+using Kubernetes.Core.Models;
+
+namespace Kubernetes.Errors;
+
+public sealed class DeleteResourceV1CollectionResourceSliceError : ApiError
+{
+    private readonly Optional<RawError> _noContentValue;
+
+    private DeleteResourceV1CollectionResourceSliceError(Optional<RawError> noContentValue,
+        Optional<RawError> fallback) : base(fallback)
+    {
+        _noContentValue = noContentValue;
+    }
+
+    private static DeleteResourceV1CollectionResourceSliceError AsNoContent(RawError value) =>
+        new(Optional<RawError>.Some(value), default);
+
+    private static DeleteResourceV1CollectionResourceSliceError AsFallback(RawError value) =>
+        new(default, Optional<RawError>.Some(value));
+
+    public bool TryGetNoContent(out RawError value) => _noContentValue.TryGetValue(out value);
+
+    internal static Task<DeleteResourceV1CollectionResourceSliceError> Create(HttpResponseMessage response,
+        CancellationToken ct) =>
+        (int)response.StatusCode switch
+        {
+            401 => FromRawBody(response, ct).As(AsNoContent),
+            _ => FromRawBody(response, ct).As(AsFallback)
+        };
+}
+
+internal sealed class DeleteResourceV1CollectionResourceSliceErrorResponse : IErrorResponse<DeleteResourceV1CollectionResourceSliceError>
+{
+    public static DeleteResourceV1CollectionResourceSliceErrorResponse Instance { get; } = new();
+
+    private DeleteResourceV1CollectionResourceSliceErrorResponse()
+    {
+    }
+
+    public Task<DeleteResourceV1CollectionResourceSliceError> Map(HttpResponseMessage response,
+        CancellationToken ct) => DeleteResourceV1CollectionResourceSliceError.Create(response, ct);
+}

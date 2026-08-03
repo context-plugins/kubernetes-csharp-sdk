@@ -1,0 +1,43 @@
+using System.Text.Json.Serialization;
+
+namespace Kubernetes.Models;
+
+/// <summary>
+/// DownwardAPIVolumeFile represents information to create the file containing the pod field
+/// </summary>
+public record IoK8SApiCoreV1DownwardApivolumeFile
+{
+    /// <summary>
+    /// ObjectFieldSelector selects an APIVersioned field of an object.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("fieldRef")]
+    public IoK8SApiCoreV1ObjectFieldSelector? FieldRef { get; init; }
+
+    /// <summary>
+    /// Optional: mode bits used to set permissions on this file, must be an octal value between 0000 and 0777 or a decimal value between 0 and 511. YAML accepts both octal and decimal values, JSON requires decimal values for mode bits. If not specified, the volume defaultMode will be used. This might be in conflict with other options that affect the file mode, like fsGroup, and the result can be other mode bits set.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("mode")]
+    public int? Mode { get; init; }
+
+    /// <summary>
+    /// Required: Path is  the relative path name of the file to be created. Must not be absolute or contain the '..' path. Must be utf-8 encoded. The first item of the relative path must not start with '..'
+    /// </summary>
+    [JsonPropertyName("path")]
+    public required string Path { get; init; }
+
+    /// <summary>
+    /// ResourceFieldSelector represents container resources (cpu, memory) and their output format
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("resourceFieldRef")]
+    public IoK8SApiCoreV1ResourceFieldSelector? ResourceFieldRef { get; init; }
+
+    /// <summary>
+    /// user is Optional: The owner UID of the created file. If specified, the item-level user field takes precedence over defaultUser. (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("user")]
+    public long? User { get; init; }
+}
